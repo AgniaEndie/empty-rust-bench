@@ -11,8 +11,12 @@ pub fn build_container() -> Result<AppState, AppError> {
     .ok()
     .and_then(|v| v.parse().ok())
     .unwrap_or(10);
+    let db_worker_count: usize = std::env::var("DB_WORKER_COUNT")
+    .ok()
+    .and_then(|v| v.parse().ok())
+    .unwrap_or(8);
 
-    let pool = AppPool::new(db_path.as_str(), db_queue_depth)?;
+    let pool = AppPool::new(db_path.as_str(), db_queue_depth, db_worker_count)?;
     
     let state = AppState{
         pool

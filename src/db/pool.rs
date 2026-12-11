@@ -80,7 +80,6 @@ impl DbPool for SqliteWritePool {
             ack: ack_tx,
         };
 
-        // Lock-free выбор канала читателя по кругу (Round-Robin)
         let idx = self.rr_idx.fetch_add(1, Ordering::Relaxed) % self.read_txs.len();
         self.read_txs[idx]
             .try_send(cmd)
@@ -103,10 +102,9 @@ impl DbPool for SqliteWritePool {
 }
 
 impl SqliteWritePool {
-    pub fn new(db_path: &str, queue_capacity: usize) -> Result<AppPool, AppError> {
+    pub fn new(db_path: &str, queue_capacity: usize, readers_count : usize) -> Result<AppPool, AppError> {
         let (write_tx, mut write_rx) = mpsc::channel::<WriteCmd>(queue_capacity);
 
-        // 1. Выделенный поток записи с микро-батчингом транзакций
         let write_path = db_path.to_string();
         std::thread::spawn(move || {
             let mut conn = Connection::open(write_path).expect("failed to open sqlite for write");
@@ -135,8 +133,6 @@ impl SqliteWritePool {
                     continue;
                 };
 
-                // Собираем результаты пачки, но отправляем ack ТОЛЬКО после tx.commit(),
-                // чтобы читатели гарантированно видели закоммиченные данные
                 let mut pending_acks = Vec::with_capacity(batch.len());
                 for cmd in batch.drain(..) {
                     let res = tx
@@ -161,7 +157,7 @@ impl SqliteWritePool {
         });
 
         // 2. Lock-free пул из 8 потоков-читателей (свой канал на каждый поток)
-        let readers_count = 8;
+        let readers_count = readers_count.max(1);
         let mut read_txs = Vec::with_capacity(readers_count);
         let per_reader_cap = (queue_capacity / readers_count).max(32);
 
