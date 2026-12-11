@@ -10,7 +10,7 @@ use tokio::net::TcpListener;
 
 #[tokio::main]
 async fn main() {
-    let db_path = std::env::var("DB_PATH").unwrap_or_else(|_| "./my_db".into());
+    let db_path = std::env::var("DB_PATH").unwrap_or_else(|_| "./my.db".into());
     let db: Db = Arc::new(Mutex::new(open_db(&db_path).expect("Open db")));
 
     let router = Router::new()
