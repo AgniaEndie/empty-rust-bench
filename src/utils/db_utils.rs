@@ -1,6 +1,6 @@
-use std::sync::{Arc, Mutex};
-use rusqlite::Connection;
 use crate::models::something_models::Something;
+use rusqlite::Connection;
+use std::sync::{Arc, Mutex};
 
 pub type Db = Arc<Mutex<Connection>>;
 
