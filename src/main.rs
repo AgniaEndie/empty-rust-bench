@@ -7,7 +7,6 @@ use crate::routes::misc_routes::{factorial_handle, get_handler, hello_handler};
 use crate::utils::db_utils::{Db, open_db};
 use axum::Router;
 use axum::routing::{get, post};
-use serde::Deserialize;
 use std::sync::{Arc, Mutex};
 use tokio::net::TcpListener;
 
@@ -25,10 +24,4 @@ async fn main() {
         .with_state(db);
     let listener = TcpListener::bind("0.0.0.0:8080").await.unwrap();
     axum::serve(listener, router).await.unwrap();
-}
-
-#[derive(Deserialize)]
-struct MyQuery {
-    a: Option<i32>,
-    b: Option<i32>,
 }

@@ -1,6 +1,13 @@
 use axum::extract::{Path, Query};
 use rug::{Complete, Integer};
-use crate::MyQuery;
+use serde::Deserialize;
+
+#[derive(Deserialize)]
+pub struct MyQuery {
+    a: Option<i32>,
+    b: Option<i32>,
+}
+
 
 pub async fn get_handler(Path(n): Path<i32>, Query(k): Query<MyQuery>) -> String {
     let result;
