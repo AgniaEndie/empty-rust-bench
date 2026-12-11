@@ -1,0 +1,11 @@
+#[target.aarch64-apple-darwin]
+#rustflags = [
+#    "-C", "link-args=-e _main -lSystem",
+#    "-C", "link-args=-Wl,-dead_strip",
+#    "-C", "link-args=-Wl,-pagezero_size,0x1000", # Shrinks the Page Zero size limit
+#    "-C", "link-args=-Wl,-x",
+#]
+
+[target.armv7-unknown-linux-musleabihf]
+linker = "armv7-unknown-linux-musleabihf-gcc"
+rustflags = ["-C", "target-feature=+crt-static"]
