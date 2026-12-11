@@ -1,6 +1,6 @@
-pub mod models;
+mod models;
 mod routes;
-pub mod utils;
+mod utils;
 
 use crate::routes::db_routes::{add_something, get_something};
 use crate::routes::misc_routes::{factorial_handle, get_handler, hello_handler};
