@@ -1,4 +1,6 @@
+use axum::Router;
 use axum::extract::{Path, Query};
+use axum::routing::get;
 use rug::{Complete, Integer};
 use serde::Deserialize;
 
@@ -8,6 +10,15 @@ pub struct MyQuery {
     b: Option<i32>,
 }
 
+pub fn router<S>() -> Router<S>
+where
+    S: std::clone::Clone + Send + Sync + 'static,
+{
+    Router::new()
+        .route("/{n}", get(get_handler))
+        .route("/hello", get(hello_handler))
+        .route("/factorial/{n}", get(factorial_handle))
+}
 
 pub async fn get_handler(Path(n): Path<i32>, Query(k): Query<MyQuery>) -> String {
     let result;

@@ -1,10 +1,17 @@
 use axum::extract::{Path, State};
 use axum::http::StatusCode;
-use axum::Json;
+use axum::{Json, Router};
+use axum::routing::{get, post};
 use rusqlite::{OptionalExtension, params};
 use crate::models::something_models::{Something, SomethingDto};
 use crate::utils::db_utils::{row_to_item, Db};
 use crate::utils::handler_utils::AppError;
+
+pub fn router() -> Router<Db> {
+    Router::new()
+        .route("/", post(add_something))
+        .route("/{id}", get(get_something))
+}
 
 pub async fn add_something(
     State(db): State<Db>,
