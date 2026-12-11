@@ -12,7 +12,7 @@ pub struct MyQuery {
 
 pub fn router<S>() -> Router<S>
 where
-    S: std::clone::Clone + Send + Sync + 'static,
+    S: Clone + Send + Sync + 'static,
 {
     Router::new()
         .route("/{n}", get(get_handler))
