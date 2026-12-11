@@ -8,6 +8,8 @@ use serde::{Deserialize, Serialize};
 use std::sync::{Arc, Mutex};
 use tokio::net::TcpListener;
 
+mod db;
+
 type Db = Arc<Mutex<Connection>>;
 
 struct AppError(rusqlite::Error);
