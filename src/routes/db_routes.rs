@@ -11,6 +11,14 @@ pub async fn add_something(
     Json(dto): Json<SomethingDto>,
 ) -> Result<(StatusCode, Json<Something>), AppError> {
     let connection = db.lock().unwrap();
+         connection.execute_batch(
+        "PRAGMA journal_mode = WAL;
+        PRAGMA synchronous = NORMAL;
+        PRAGMA cache_size = -64000;
+        PRAGMA temp_store = MEMORY;
+        PRAGMA mmap_size = 268435456;",
+    )
+    .expect("failed to set pragmas");
     connection.execute(
         // language=SQLite
         "INSERT INTO somethings (name) VALUES (?1)",
@@ -28,6 +36,14 @@ pub async fn get_something(
     Path(id): Path<i64>,
 ) -> Result<Result<Json<Something>, StatusCode>, AppError> {
     let connection = db.lock().unwrap();
+     connection.execute_batch(
+        "PRAGMA journal_mode = WAL;
+        PRAGMA synchronous = NORMAL;
+        PRAGMA cache_size = -64000;
+        PRAGMA temp_store = MEMORY;
+        PRAGMA mmap_size = 268435456;",
+    )
+    .expect("failed to set pragmas");
     let something = connection
         .query_row(
             // language=SQLite
