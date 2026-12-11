@@ -1,1 +1,4 @@
 /target
+my_db
+my_db-shm
+my_db-wal
